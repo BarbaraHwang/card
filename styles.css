@@ -156,9 +156,11 @@ body.mobile-body {
   display: block;
   max-width: 200px;
   max-height: 160px;
+  min-height: 120px;
   width: auto;
   height: auto;
   object-fit: contain;
+  background: transparent;
 }
 
 /* 화투 카드 — 빨간 화투 */
@@ -440,6 +442,42 @@ body.mobile-body {
   gap: 4px;
 }
 
+.prize-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.prize-row .prize-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.prize-sign-btn {
+  flex-shrink: 0;
+  width: 48px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.prize-sign-btn:hover {
+  background: var(--accent);
+  color: var(--bg-card);
+}
+
 .prize-input-wrap label {
   font-size: 0.6875rem;
   color: var(--text-muted);
@@ -546,6 +584,13 @@ body.mobile-body {
   border-color: var(--text-muted);
 }
 
+.score-input:disabled {
+  background: var(--bg-card);
+  color: var(--text-muted);
+  cursor: default;
+  opacity: 0.9;
+}
+
 .score-input::-webkit-inner-spin-button,
 .score-input::-webkit-outer-spin-button {
   opacity: 0.6;
@@ -597,6 +642,24 @@ body.mobile-body {
   min-width: 72px;
   text-align: center;
   font-size: 0.8125rem;
+}
+
+.round-actions {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.btn-reset-scores {
+  font-size: 0.8125rem;
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.btn-reset-scores:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+  background: var(--highlight);
 }
 
 /* ----- 결과 ----- */
@@ -699,9 +762,90 @@ body.mobile-body {
   margin-bottom: 12px;
 }
 
+.game-over-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
 .btn-again {
-  width: 100%;
   max-width: 200px;
+}
+
+.btn-end-game {
+  max-width: 200px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-end-game:hover {
+  background: var(--highlight);
+  border-color: var(--text-muted);
+}
+
+.rank-summary-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.rank-summary-overlay[hidden] {
+  display: none !important;
+}
+
+.rank-summary-modal {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 360px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.rank-summary-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.rank-summary-section-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 12px 0 6px;
+}
+
+.rank-summary-section-title:first-child {
+  margin-top: 0;
+}
+
+.rank-summary-body {
+  font-size: 0.875rem;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.rank-summary-body .player-row {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.rank-summary-body .player-row:last-child {
+  border-bottom: none;
+}
+
+.rank-summary-close {
+  width: 100%;
 }
 
 /* ----- 애니메이션 ----- */

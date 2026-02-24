@@ -39,6 +39,7 @@
       document.getElementById("prize4"),
       document.getElementById("prize5"),
     ],
+    btnResetScores: document.getElementById("btnResetScores"),
   };
 
   let thPlayers = [];
@@ -77,6 +78,8 @@
         state.scores.forEach((row) => {
           while (row.length < count) row.push(0);
         });
+      } else {
+        state.scores = [];
       }
       if (
         typeof data.currentRound === "number" &&
@@ -114,11 +117,16 @@
     state.names = state.names.slice(0, n);
     while (state.prizes.length < n) state.prizes.push(0);
     state.prizes = state.prizes.slice(0, n);
-    state.scores = state.scores.slice(0, ROUNDS).map((row) => {
-      const r = row.slice(0, n);
+    // 기존 행 유지, 6판(ROUNDS)개로 맞추고 부족하면 0으로 채움
+    const rows = state.scores.slice(0, ROUNDS).map((row) => {
+      const r = Array.isArray(row) ? row.slice(0, n) : [];
       while (r.length < n) r.push(0);
       return r;
     });
+    while (rows.length < ROUNDS) {
+      rows.push(Array(n).fill(0));
+    }
+    state.scores = rows;
   }
 
   function buildTableHeaderFooter(count) {
@@ -166,6 +174,22 @@
       };
       input.addEventListener("input", input._onInput);
     });
+    document.querySelectorAll(".prize-sign-btn").forEach((btn) => {
+      const i = parseInt(btn.getAttribute("data-prize-index"), 10);
+      if (isNaN(i)) return;
+      btn.removeEventListener("click", btn._onSignClick);
+      btn._onSignClick = () => {
+        const input = els.prizeInputs[i];
+        if (!input) return;
+        const v = input.value === "" ? 0 : parseInt(input.value, 10);
+        const next = isNaN(v) ? 0 : -v;
+        state.prizes[i] = next;
+        input.value = next === 0 ? "" : String(next);
+        updateTotals();
+        save();
+      };
+      btn.addEventListener("click", btn._onSignClick);
+    });
   }
 
   function syncHeaderNames() {
@@ -176,15 +200,19 @@
 
   function buildTable() {
     if (!els.scoresBody) return;
+    ensureStateSize(getN());
     els.scoresBody.innerHTML = "";
     const n = getN();
-    state.scores.forEach((row, r) => {
+    for (let r = 0; r < ROUNDS; r++) {
+      const row = Array.isArray(state.scores[r]) ? state.scores[r] : Array(n).fill(0);
+      while (row.length < n) row.push(0);
+      state.scores[r] = row;
       const tr = document.createElement("tr");
-      tr.dataset.round = r;
+      tr.dataset.round = String(r);
       if (r === state.currentRound) tr.classList.add("focus-row");
       const th = document.createElement("th");
       th.className = "col-round";
-      th.textContent = `${r + 1}`;
+      th.textContent = String(r + 1);
       tr.appendChild(th);
       for (let c = 0; c < n; c++) {
         const val = row[c] ?? 0;
@@ -192,25 +220,30 @@
         const input = document.createElement("input");
         input.type = "number";
         input.setAttribute("inputmode", "numeric");
+        input.autocomplete = "off";
         input.className = "score-input";
-        input.value = val === 0 ? "" : val;
+        input.value = val === 0 ? "" : String(val);
         input.placeholder = "0";
         input.min = -999;
         input.max = 999;
-        input.addEventListener("input", () => {
-          const v = input.value === "" ? 0 : parseInt(input.value, 10);
-          state.scores[r][c] = isNaN(v) ? 0 : v;
-          updateTotals();
-          save();
-        });
-        input.addEventListener("change", () => {
-          if (input.value !== "") input.value = state.scores[r][c];
-        });
+        input.disabled = r !== state.currentRound;
+        (function (rowIdx, colIdx) {
+          input.addEventListener("input", function () {
+            const v = this.value === "" ? 0 : parseInt(this.value, 10);
+            if (!Array.isArray(state.scores[rowIdx])) state.scores[rowIdx] = Array(n).fill(0);
+            state.scores[rowIdx][colIdx] = isNaN(v) ? 0 : v;
+            updateTotals();
+            save();
+          });
+          input.addEventListener("change", function () {
+            if (this.value !== "") this.value = state.scores[rowIdx][colIdx];
+          });
+        })(r, c);
         td.appendChild(input);
         tr.appendChild(td);
       }
       els.scoresBody.appendChild(tr);
-    });
+    }
     updateTotals();
   }
 
@@ -292,7 +325,11 @@
     if (els.btnPrev) els.btnPrev.disabled = state.currentRound === 0;
     if (els.btnNext) els.btnNext.disabled = state.currentRound === ROUNDS - 1;
     els.scoresBody.querySelectorAll("tr").forEach((tr, i) => {
-      tr.classList.toggle("focus-row", i === state.currentRound);
+      const isCurrent = i === state.currentRound;
+      tr.classList.toggle("focus-row", isCurrent);
+      tr.querySelectorAll(".score-input").forEach((inp) => {
+        inp.disabled = !isCurrent;
+      });
     });
     if (els.gameOverWrap) {
       els.gameOverWrap.hidden = state.currentRound !== ROUNDS - 1;
@@ -315,6 +352,8 @@
     const n = state.playerCount;
     state.names = Array(n).fill("");
     state.prizes = Array(n).fill(0);
+    state.scores = [];
+    state.currentRound = 0;
     if (els.startScreen) els.startScreen.classList.remove("hidden");
     if (els.gameScreen) {
       els.gameScreen.classList.add("hidden");
@@ -345,6 +384,7 @@
 
   function init() {
     load();
+    state.started = false;
 
     if (els.btnPrev)
       els.btnPrev.addEventListener("click", () =>
@@ -356,6 +396,9 @@
       );
     if (els.btnAgain) els.btnAgain.addEventListener("click", resetGame);
     if (els.btnBackToStart) els.btnBackToStart.addEventListener("click", showStartScreen);
+    if (els.btnResetScores) els.btnResetScores.addEventListener("click", () => {
+      if (confirm("점수를 초기화하시겠습니까?")) resetGame();
+    });
 
     if (state.started) {
       ensureStateSize(state.playerCount);

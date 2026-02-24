@@ -7,6 +7,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>뻥 고스톱 점수판</title>
+  <meta name="description" content="뻥 고스톱 점수판 - 6판 1게임, 플레이어별 점수와 순위를 기록하세요." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="뻥 고스톱 점수판" />
+  <meta property="og:description" content="6판 1게임 · 플레이어별 점수와 순위를 기록하세요." />
+  <meta property="og:image" content="og-image.png" />
+  <meta property="og:image:alt" content="뻥 고스톱 점수판 - 학과 화투 카드" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="뻥 고스톱 점수판" />
+  <meta name="twitter:description" content="6판 1게임 · 플레이어별 점수와 순위를 기록하세요." />
+  <meta name="twitter:image" content="og-image.png" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,7 +39,8 @@
       <span class="sakura-petal"></span>
     </div>
     <div class="start-visual">
-      <img src="./hak.png" alt="학" class="start-hak-img" id="startHakImg" onerror="this.style.display='none'" />
+      <!-- 학 이미지: 뻥 폴더에 hak 파일을 두면 표시됩니다. (로컬: hak 또는 hak.png) -->
+      <img src="hak.png" alt="학" class="start-hak-img" id="startHakImg" />
       <div class="hwatu-wrap">
         <div class="hwatu-card hwatu-card-1"></div>
         <div class="hwatu-card hwatu-card-2"></div>
@@ -85,17 +97,20 @@
           <span class="current-round" id="currentRound">1 / 6 판</span>
           <button type="button" class="btn btn-next" id="btnNext" aria-label="다음 판">다음 판 →</button>
         </div>
+        <div class="round-actions">
+          <button type="button" class="btn btn-reset-scores" id="btnResetScores">점수 초기화</button>
+        </div>
       </section>
 
       <section class="card prizes-card">
         <h2 class="card-title">순위별 상금</h2>
         <div class="prizes-grid" id="prizesGrid">
-          <div class="prize-input-wrap"><label>1등</label><input type="number" class="prize-input" id="prize0" placeholder="0" inputmode="numeric" /></div>
-          <div class="prize-input-wrap"><label>2등</label><input type="number" class="prize-input" id="prize1" placeholder="0" inputmode="numeric" /></div>
-          <div class="prize-input-wrap"><label>3등</label><input type="number" class="prize-input" id="prize2" placeholder="0" inputmode="numeric" /></div>
-          <div class="prize-input-wrap"><label>4등</label><input type="number" class="prize-input" id="prize3" placeholder="0" inputmode="numeric" /></div>
-          <div class="prize-input-wrap"><label>5등</label><input type="number" class="prize-input" id="prize4" placeholder="0" inputmode="numeric" /></div>
-          <div class="prize-input-wrap"><label>6등</label><input type="number" class="prize-input" id="prize5" placeholder="0" inputmode="numeric" /></div>
+          <div class="prize-input-wrap"><label>1등</label><div class="prize-row"><input type="number" class="prize-input" id="prize0" placeholder="0" inputmode="numeric" min="-99999999" /><button type="button" class="prize-sign-btn" data-prize-index="0" aria-label="음수" title="음수">－</button></div></div>
+          <div class="prize-input-wrap"><label>2등</label><div class="prize-row"><input type="number" class="prize-input" id="prize1" placeholder="0" inputmode="numeric" min="-99999999" /><button type="button" class="prize-sign-btn" data-prize-index="1" aria-label="음수" title="음수">－</button></div></div>
+          <div class="prize-input-wrap"><label>3등</label><div class="prize-row"><input type="number" class="prize-input" id="prize2" placeholder="0" inputmode="numeric" min="-99999999" /><button type="button" class="prize-sign-btn" data-prize-index="2" aria-label="음수" title="음수">－</button></div></div>
+          <div class="prize-input-wrap"><label>4등</label><div class="prize-row"><input type="number" class="prize-input" id="prize3" placeholder="0" inputmode="numeric" min="-99999999" /><button type="button" class="prize-sign-btn" data-prize-index="3" aria-label="음수" title="음수">－</button></div></div>
+          <div class="prize-input-wrap"><label>5등</label><div class="prize-row"><input type="number" class="prize-input" id="prize4" placeholder="0" inputmode="numeric" min="-99999999" /><button type="button" class="prize-sign-btn" data-prize-index="4" aria-label="음수" title="음수">－</button></div></div>
+          <div class="prize-input-wrap"><label>6등</label><div class="prize-row"><input type="number" class="prize-input" id="prize5" placeholder="0" inputmode="numeric" min="-99999999" /><button type="button" class="prize-sign-btn" data-prize-index="5" aria-label="음수" title="음수">－</button></div></div>
         </div>
       </section>
 
@@ -104,12 +119,13 @@
         <div class="rank-list" id="rankList"></div>
         <p class="winner-announce" id="winnerAnnounce"></p>
         <div class="game-over-wrap" id="gameOverWrap" hidden>
-          <p class="game-over-text">게임 종료</p>
+          <p class="game-over-text">한 게임이 끝났습니다</p>
           <button type="button" class="btn btn-again" id="btnAgain">다시 하기</button>
         </div>
       </section>
     </div>
   </div>
+
   <script src="app.js"></script>
 </body>
 </html>

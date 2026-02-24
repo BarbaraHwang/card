@@ -1,0 +1,16 @@
+링크 미리보기가 첫 화면 대신 og-image로 보이게 하려면:
+
+1. og-image.png (또는 og-image) 파일을 "뻥" 폴더 안에 넣으세요.
+   - 지금 파일이 "다운로드" 폴더 등 뻥 밖에 있으면, 그 파일을 복사해서
+     뻥 폴더 안( index.html, app.js 있는 곳 )에 붙여넣기 하세요.
+
+2. GitHub에 올리기:
+   - 터미널에서 뻥 폴더로 이동 후:
+     git add og-image.png
+     git add og-image
+     (이미지 파일 이름에 맞게 위 둘 중 하나만 해도 됨)
+     git commit -m "add og-image for link preview"
+     git push
+
+3. Vercel이 자동으로 다시 빌드한 뒤, 링크를 새로 공유해 보세요.
+   (이전에 공유한 링크는 앱이 캐시해서 예전 이미지가 남을 수 있음)

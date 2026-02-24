@@ -1,3 +1,5 @@
 {
-  "version": 2
+  "version": 2,
+  "framework": "nextjs",
+  "buildCommand": "node scripts/copy-hak.js && next build"
 }
