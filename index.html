@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fafafa" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>뻥 고스톱 점수판</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="mobile-body">
+  <!-- 처음 화면 -->
+  <div class="start-screen" id="startScreen">
+    <div class="sakura-wrap" aria-hidden="true">
+      <span class="sakura-petal"></span>
+      <span class="sakura-petal"></span>
+      <span class="sakura-petal"></span>
+      <span class="sakura-petal"></span>
+      <span class="sakura-petal"></span>
+      <span class="sakura-petal"></span>
+      <span class="sakura-petal"></span>
+      <span class="sakura-petal"></span>
+      <span class="sakura-petal"></span>
+      <span class="sakura-petal"></span>
+    </div>
+    <div class="start-visual">
+      <img src="./hak.png" alt="학" class="start-hak-img" id="startHakImg" onerror="this.style.display='none'" />
+      <div class="hwatu-wrap">
+        <div class="hwatu-card hwatu-card-1"></div>
+        <div class="hwatu-card hwatu-card-2"></div>
+        <div class="hwatu-card hwatu-card-3"></div>
+      </div>
+    </div>
+    <p class="start-sub">플레이어 수를 선택하세요</p>
+    <div class="player-count-select" id="playerCountSelect">
+      <div class="count-row">
+        <button type="button" class="count-btn" data-count="2">2명</button>
+        <button type="button" class="count-btn" data-count="3">3명</button>
+        <button type="button" class="count-btn" data-count="4">4명</button>
+      </div>
+      <div class="count-row">
+        <button type="button" class="count-btn" data-count="5">5명</button>
+        <button type="button" class="count-btn" data-count="6">6명</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-start" id="btnStart" disabled>게임 시작</button>
+  </div>
+
+  <!-- 게임 화면 -->
+  <div class="game-screen" id="gameScreen" hidden>
+    <div class="app" id="app">
+      <header class="header">
+        <h1 class="title">뻥 고스톱</h1>
+        <p class="subtitle">6판 1게임 · 판별 점수 합산</p>
+        <button type="button" class="btn-back" id="btnBackToStart">← 처음으로</button>
+      </header>
+
+      <section class="card players-card">
+        <h2 class="card-title">참여자</h2>
+        <div class="players-grid" id="playersGrid">
+          <div class="player-input-wrap" data-index="0"><label>1번</label><input type="text" class="player-name" placeholder="이름" maxlength="8" /></div>
+          <div class="player-input-wrap" data-index="1"><label>2번</label><input type="text" class="player-name" placeholder="이름" maxlength="8" /></div>
+          <div class="player-input-wrap" data-index="2"><label>3번</label><input type="text" class="player-name" placeholder="이름" maxlength="8" /></div>
+          <div class="player-input-wrap" data-index="3"><label>4번</label><input type="text" class="player-name" placeholder="이름" maxlength="8" /></div>
+          <div class="player-input-wrap" data-index="4"><label>5번</label><input type="text" class="player-name" placeholder="이름" maxlength="8" /></div>
+          <div class="player-input-wrap" data-index="5"><label>6번</label><input type="text" class="player-name" placeholder="이름" maxlength="8" /></div>
+        </div>
+      </section>
+
+      <section class="card rounds-card">
+        <h2 class="card-title">판별 기록</h2>
+        <div class="table-wrap">
+          <table class="scores-table">
+            <thead><tr id="scoresTheadRow"></tr></thead>
+            <tbody id="scoresBody"></tbody>
+            <tfoot><tr id="scoresTfootRow" class="total-row"></tr></tfoot>
+          </table>
+        </div>
+        <div class="round-nav">
+          <button type="button" class="btn btn-prev" id="btnPrev" aria-label="이전 판">← 이전 판</button>
+          <span class="current-round" id="currentRound">1 / 6 판</span>
+          <button type="button" class="btn btn-next" id="btnNext" aria-label="다음 판">다음 판 →</button>
+        </div>
+      </section>
+
+      <section class="card prizes-card">
+        <h2 class="card-title">순위별 상금</h2>
+        <div class="prizes-grid" id="prizesGrid">
+          <div class="prize-input-wrap"><label>1등</label><input type="number" class="prize-input" id="prize0" placeholder="0" inputmode="numeric" /></div>
+          <div class="prize-input-wrap"><label>2등</label><input type="number" class="prize-input" id="prize1" placeholder="0" inputmode="numeric" /></div>
+          <div class="prize-input-wrap"><label>3등</label><input type="number" class="prize-input" id="prize2" placeholder="0" inputmode="numeric" /></div>
+          <div class="prize-input-wrap"><label>4등</label><input type="number" class="prize-input" id="prize3" placeholder="0" inputmode="numeric" /></div>
+          <div class="prize-input-wrap"><label>5등</label><input type="number" class="prize-input" id="prize4" placeholder="0" inputmode="numeric" /></div>
+          <div class="prize-input-wrap"><label>6등</label><input type="number" class="prize-input" id="prize5" placeholder="0" inputmode="numeric" /></div>
+        </div>
+      </section>
+
+      <section class="card result-card">
+        <h2 class="card-title">결과</h2>
+        <div class="rank-list" id="rankList"></div>
+        <p class="winner-announce" id="winnerAnnounce"></p>
+        <div class="game-over-wrap" id="gameOverWrap" hidden>
+          <p class="game-over-text">게임 종료</p>
+          <button type="button" class="btn btn-again" id="btnAgain">다시 하기</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
