@@ -34,7 +34,7 @@ git push -u origin main
 
 ## 이미 원격(origin)이 있을 때
 
-다른 주소로 바꾸려면:
+"error: remote origin already exists" 가 나오면, 기존 origin을 지우고 새 주소로 바꾸면 됩니다:
 
 ```bash
 git remote remove origin

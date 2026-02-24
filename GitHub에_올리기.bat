@@ -12,8 +12,9 @@ if not exist ".git" (
   )
 )
 
-echo 변경된 파일 추가 중... (.gitignore 제외)
+echo 변경된 파일 추가 중... (node_modules, .next 제외)
 git add .
+git reset -- node_modules/ .next/ 2>nul
 git status
 
 git commit -m "뻥 고스톱 점수판" 2>nul
