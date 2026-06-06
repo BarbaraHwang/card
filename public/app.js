@@ -1,22 +1,28 @@
 (function () {
   const STORAGE_KEY = "ppung-gostop";
-  const ROUNDS = 6;
   const MAX_PLAYERS = 6;
 
   const state = {
     started: false,
     playerCount: 4,
+    roundsPerGame: 6,
     names: [],
     scores: [],
     currentRound: 0,
     prizes: [],
   };
 
+  function getRounds() {
+    return state.roundsPerGame === 5 ? 5 : 6;
+  }
+
   const els = {
     startScreen: document.getElementById("startScreen"),
     gameScreen: document.getElementById("gameScreen"),
     app: document.getElementById("app"),
     playerCountSelect: document.getElementById("playerCountSelect"),
+    roundsSelect: document.getElementById("roundsSelect"),
+    subtitle: document.getElementById("subtitle"),
     btnStart: document.getElementById("btnStart"),
     playersGrid: document.getElementById("playersGrid"),
     playerNames: document.querySelectorAll(".player-name"),
@@ -40,6 +46,7 @@
       document.getElementById("prize5"),
     ],
     btnResetScores: document.getElementById("btnResetScores"),
+    roundRankList: document.getElementById("roundRankList"),
   };
 
   let thPlayers = [];
@@ -64,13 +71,15 @@
       state.started = !!data.started;
       const count = Math.min(MAX_PLAYERS, Math.max(2, parseInt(data.playerCount, 10) || 4));
       state.playerCount = count;
+      state.roundsPerGame = data.roundsPerGame === 5 ? 5 : 6;
       if (Array.isArray(data.names) && data.names.length >= 1) {
         const loaded = data.names.map(String).slice(0, count);
         state.names = [...loaded];
         while (state.names.length < count) state.names.push("");
       }
-      if (Array.isArray(data.scores) && data.scores.length === ROUNDS) {
-        state.scores = data.scores.slice(0, ROUNDS).map((row) =>
+      const rounds = state.roundsPerGame === 5 ? 5 : 6;
+      if (Array.isArray(data.scores) && data.scores.length >= 1) {
+        state.scores = data.scores.slice(0, rounds).map((row) =>
           Array.isArray(row)
             ? row.map((n) => parseInt(n, 10) || 0).slice(0, count)
             : Array(count).fill(0)
@@ -78,13 +87,14 @@
         state.scores.forEach((row) => {
           while (row.length < count) row.push(0);
         });
+        while (state.scores.length < rounds) state.scores.push(Array(count).fill(0));
       } else {
         state.scores = [];
       }
       if (
         typeof data.currentRound === "number" &&
         data.currentRound >= 0 &&
-        data.currentRound < ROUNDS
+        data.currentRound < rounds
       )
         state.currentRound = data.currentRound;
       if (Array.isArray(data.prizes) && data.prizes.length >= 1) {
@@ -102,6 +112,7 @@
         JSON.stringify({
           started: state.started,
           playerCount: state.playerCount,
+          roundsPerGame: state.roundsPerGame,
           names: state.names,
           scores: state.scores,
           currentRound: state.currentRound,
@@ -117,13 +128,14 @@
     state.names = state.names.slice(0, n);
     while (state.prizes.length < n) state.prizes.push(0);
     state.prizes = state.prizes.slice(0, n);
-    // 기존 행 유지, 6판(ROUNDS)개로 맞추고 부족하면 0으로 채움
-    const rows = state.scores.slice(0, ROUNDS).map((row) => {
+    // 기존 행 유지, getRounds()개로 맞추고 부족하면 0으로 채움
+    const rounds = getRounds();
+    const rows = state.scores.slice(0, rounds).map((row) => {
       const r = Array.isArray(row) ? row.slice(0, n) : [];
       while (r.length < n) r.push(0);
       return r;
     });
-    while (rows.length < ROUNDS) {
+    while (rows.length < rounds) {
       rows.push(Array(n).fill(0));
     }
     state.scores = rows;
@@ -203,7 +215,8 @@
     ensureStateSize(getN());
     els.scoresBody.innerHTML = "";
     const n = getN();
-    for (let r = 0; r < ROUNDS; r++) {
+    const rounds = getRounds();
+    for (let r = 0; r < rounds; r++) {
       const row = Array.isArray(state.scores[r]) ? state.scores[r] : Array(n).fill(0);
       while (row.length < n) row.push(0);
       state.scores[r] = row;
@@ -217,29 +230,58 @@
       for (let c = 0; c < n; c++) {
         const val = row[c] ?? 0;
         const td = document.createElement("td");
+        const cell = document.createElement("div");
+        cell.className = "score-cell";
         const input = document.createElement("input");
-        input.type = "number";
+        input.type = "text";
         input.setAttribute("inputmode", "numeric");
         input.autocomplete = "off";
         input.className = "score-input";
         input.value = val === 0 ? "" : String(val);
         input.placeholder = "0";
-        input.min = -999;
-        input.max = 999;
-        input.disabled = r !== state.currentRound;
+        const signBtn = document.createElement("button");
+        signBtn.type = "button";
+        signBtn.className = "score-sign-btn" + (val < 0 ? " active" : "");
+        signBtn.textContent = "±";
+        signBtn.setAttribute("aria-label", "음수/양수 바꾸기");
+        signBtn.title = "음수/양수 바꾸기";
         (function (rowIdx, colIdx) {
-          input.addEventListener("input", function () {
-            const v = this.value === "" ? 0 : parseInt(this.value, 10);
+          function store(str) {
             if (!Array.isArray(state.scores[rowIdx])) state.scores[rowIdx] = Array(n).fill(0);
+            const v = parseInt(str, 10);
             state.scores[rowIdx][colIdx] = isNaN(v) ? 0 : v;
+            signBtn.classList.toggle("active", String(str).charAt(0) === "-");
             updateTotals();
             save();
+          }
+          // 숫자와 맨 앞 음수 부호(-)만 허용
+          input.addEventListener("input", function () {
+            const neg = this.value.indexOf("-") !== -1;
+            const digits = this.value.replace(/[^\d]/g, "");
+            const clean = (neg ? "-" : "") + digits;
+            if (clean !== this.value) this.value = clean;
+            store(clean);
           });
+          // 포커스를 벗어나면 표시값 정리(-, 빈칸, 앞자리 0 등)
           input.addEventListener("change", function () {
-            if (this.value !== "") this.value = state.scores[rowIdx][colIdx];
+            const v = state.scores[rowIdx][colIdx] || 0;
+            this.value = v === 0 ? "" : String(v);
+            signBtn.classList.toggle("active", v < 0);
+          });
+          // ± 버튼: 모바일 숫자 키패드에 없는 음수 입력을 위해 부호를 토글
+          signBtn.addEventListener("click", function () {
+            const cur = input.value;
+            if (cur === "") input.value = "-";
+            else if (cur === "-") input.value = "";
+            else if (cur.charAt(0) === "-") input.value = cur.slice(1);
+            else input.value = "-" + cur;
+            store(input.value);
+            input.focus();
           });
         })(r, c);
-        td.appendChild(input);
+        cell.appendChild(input);
+        cell.appendChild(signBtn);
+        td.appendChild(cell);
         tr.appendChild(td);
       }
       els.scoresBody.appendChild(tr);
@@ -267,6 +309,98 @@
         totalCells[i].classList.add("winner");
     });
     updateRankList(totals);
+    updateRoundRankList();
+  }
+
+  // 점수 배열을 순위 매긴 배열로 변환(동점은 같은 순위)
+  function rankArr(scoreRow, n) {
+    const arr = [];
+    for (let c = 0; c < n; c++) {
+      arr.push({
+        name: state.names[c] || `플레이어${c + 1}`,
+        score: (scoreRow && scoreRow[c]) || 0,
+      });
+    }
+    arr.sort((a, b) => b.score - a.score);
+    let rank = 0;
+    let prev = null;
+    arr.forEach((it, i) => {
+      if (prev === null || it.score !== prev) {
+        rank = i + 1;
+        prev = it.score;
+      }
+      it.rank = rank;
+    });
+    return arr;
+  }
+
+  function rankBadge(rank) {
+    return rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank + "위";
+  }
+
+  function renderRankPlayers(arr) {
+    return arr
+      .map(
+        (it) =>
+          `<span class="rrk-p"><span class="rrk-rank">${rankBadge(
+            it.rank
+          )}</span><span class="rrk-name">${escapeHtml(
+            it.name
+          )}</span><span class="rrk-score">${it.score}</span></span>`
+      )
+      .join("");
+  }
+
+  // 판별 순위: 각 판마다 "그 판 점수 순위"와 "그 판까지 누적 순위"를 함께 표시
+  function updateRoundRankList() {
+    const container = els.roundRankList;
+    if (!container) return;
+    const n = getN();
+    const rounds = getRounds();
+    container.innerHTML = "";
+
+    // 점수가 입력된(0이 아닌 값이 하나라도 있는) 판만 표시
+    const played = [];
+    for (let r = 0; r < rounds; r++) {
+      const row = state.scores[r] || [];
+      const hasData = row.slice(0, n).some((v) => (v || 0) !== 0);
+      if (hasData) played.push(r);
+    }
+    if (played.length === 0) {
+      container.innerHTML =
+        '<p class="round-rank-empty">아직 입력된 판 점수가 없습니다.</p>';
+      return;
+    }
+
+    // 각 판까지의 누적 총점 미리 계산
+    const cum = Array(n).fill(0);
+    const cumByRound = [];
+    for (let r = 0; r < rounds; r++) {
+      const row = state.scores[r] || [];
+      for (let c = 0; c < n; c++) cum[c] += row[c] || 0;
+      cumByRound[r] = cum.slice();
+    }
+
+    // 최근 판이 위로 오도록 역순 표시
+    for (let i = played.length - 1; i >= 0; i--) {
+      const r = played[i];
+      const roundRank = rankArr(state.scores[r], n);
+      const cumRank = rankArr(cumByRound[r], n);
+      const item = document.createElement("div");
+      item.className = "round-rank-item";
+      item.innerHTML = `
+        <div class="round-rank-head">${r + 1}판</div>
+        <div class="round-rank-line">
+          <span class="rrk-tag">그 판</span>
+          <span class="rrk-players">${renderRankPlayers(roundRank)}</span>
+        </div>
+        <div class="round-rank-line">
+          <span class="rrk-tag cum">누적</span>
+          <span class="rrk-players">${renderRankPlayers(cumRank)}</span>
+        </div>
+      `;
+      container.appendChild(item);
+    }
   }
 
   function updateRankList(totals) {
@@ -320,26 +454,24 @@
   }
 
   function setCurrentRound(index) {
-    state.currentRound = Math.max(0, Math.min(ROUNDS - 1, index));
-    els.currentRound.textContent = `${state.currentRound + 1} / ${ROUNDS} 판`;
+    const rounds = getRounds();
+    state.currentRound = Math.max(0, Math.min(rounds - 1, index));
+    els.currentRound.textContent = `${state.currentRound + 1} / ${rounds} 판`;
     if (els.btnPrev) els.btnPrev.disabled = state.currentRound === 0;
-    if (els.btnNext) els.btnNext.disabled = state.currentRound === ROUNDS - 1;
+    if (els.btnNext) els.btnNext.disabled = state.currentRound === rounds - 1;
     els.scoresBody.querySelectorAll("tr").forEach((tr, i) => {
-      const isCurrent = i === state.currentRound;
-      tr.classList.toggle("focus-row", isCurrent);
-      tr.querySelectorAll(".score-input").forEach((inp) => {
-        inp.disabled = !isCurrent;
-      });
+      tr.classList.toggle("focus-row", i === state.currentRound);
     });
     if (els.gameOverWrap) {
-      els.gameOverWrap.hidden = state.currentRound !== ROUNDS - 1;
+      els.gameOverWrap.hidden = state.currentRound !== rounds - 1;
     }
     save();
   }
 
   function resetGame() {
     const n = getN();
-    state.scores = Array.from({ length: ROUNDS }, () => Array(n).fill(0));
+    const rounds = getRounds();
+    state.scores = Array.from({ length: rounds }, () => Array(n).fill(0));
     state.currentRound = 0;
     buildTable();
     setCurrentRound(0);
@@ -365,7 +497,9 @@
   function showGameScreen() {
     state.started = true;
     const n = state.playerCount;
+    const rounds = getRounds();
     ensureStateSize(n);
+    if (els.subtitle) els.subtitle.textContent = rounds + "판 1게임 · 판별 점수 합산";
     if (els.app) {
       els.app.classList.remove("players-2", "players-3", "players-4", "players-5", "players-6");
       els.app.classList.add("players-" + n);
@@ -407,6 +541,7 @@
       if (els.startScreen) els.startScreen.classList.remove("hidden");
       if (els.gameScreen) els.gameScreen.hidden = true;
       state.playerCount = Math.max(2, Math.min(6, state.playerCount));
+      state.roundsPerGame = state.roundsPerGame === 5 ? 5 : 6;
       const countBtns = els.playerCountSelect?.querySelectorAll(".count-btn");
       countBtns?.forEach((btn) => {
         const count = parseInt(btn.dataset.count, 10);
@@ -416,6 +551,19 @@
           countBtns.forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           if (els.btnStart) els.btnStart.disabled = false;
+          save();
+        });
+      });
+      const roundsBtns = els.roundsSelect?.querySelectorAll(".rounds-btn");
+      roundsBtns?.forEach((btn) => {
+        const r = parseInt(btn.dataset.rounds, 10);
+        btn.classList.toggle("active", r === state.roundsPerGame);
+        btn.addEventListener("click", () => {
+          state.roundsPerGame = r === 5 ? 5 : 6;
+          roundsBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (els.btnStart) els.btnStart.disabled = false;
+          save();
         });
       });
       if (els.btnStart) {

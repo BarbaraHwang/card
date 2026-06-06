@@ -48,13 +48,18 @@ body.mobile-body {
 
 /* ----- 처음 화면 ----- */
 .start-screen {
+  height: 100dvh;
   min-height: 100dvh;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 32px 24px;
+  justify-content: flex-start;
+  padding: 16px 20px 20px;
+  padding-top: max(16px, env(safe-area-inset-top));
   text-align: center;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .start-screen.hidden {
@@ -139,6 +144,7 @@ body.mobile-body {
 .start-screen .start-visual,
 .start-screen .start-sub,
 .start-screen .player-count-select,
+.start-screen .rounds-select,
 .start-screen .btn-start {
   position: relative;
   z-index: 1;
@@ -148,15 +154,16 @@ body.mobile-body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  margin-bottom: 32px;
+  gap: 14px;
+  margin-bottom: 20px;
+  flex-shrink: 0;
 }
 
 .start-hak-img {
   display: block;
-  max-width: 200px;
-  max-height: 160px;
-  min-height: 120px;
+  max-width: 175px;
+  max-height: 128px;
+  min-height: 80px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -166,19 +173,20 @@ body.mobile-body {
 /* 화투 카드 — 빨간 화투 */
 .hwatu-wrap {
   position: relative;
-  width: 100px;
-  height: 140px;
+  width: 88px;
+  height: 120px;
   margin-bottom: 0;
+  flex-shrink: 0;
 }
 
 .hwatu-card {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 76px;
-  height: 104px;
-  margin-left: -38px;
-  margin-top: -52px;
+  width: 66px;
+  height: 90px;
+  margin-left: -33px;
+  margin-top: -45px;
   background: linear-gradient(160deg, #c41e3a 0%, #a01830 50%, #8b1528 100%);
   border: 2px solid #6b1018;
   border-radius: 8px;
@@ -213,7 +221,7 @@ body.mobile-body {
 
 @keyframes hwatuSpread1 {
   0% { transform: translate(0, -50%) rotate(0deg); }
-  100% { transform: translate(-30px, -50%) rotate(-12deg); }
+  100% { transform: translate(-24px, -50%) rotate(-12deg); }
 }
 @keyframes hwatuSpread2 {
   0% { transform: translate(0, -50%) rotate(0deg); }
@@ -221,34 +229,40 @@ body.mobile-body {
 }
 @keyframes hwatuSpread3 {
   0% { transform: translate(0, -50%) rotate(0deg); }
-  100% { transform: translate(30px, -50%) rotate(12deg); }
+  100% { transform: translate(24px, -50%) rotate(12deg); }
 }
 
 @keyframes hwatuFloat1 {
-  0%, 100% { transform: translate(-30px, -50%) rotate(-12deg) translateY(-3px); }
-  50% { transform: translate(-30px, -50%) rotate(-12deg) translateY(3px); }
+  0%, 100% { transform: translate(-24px, -50%) rotate(-12deg) translateY(-2px); }
+  50% { transform: translate(-24px, -50%) rotate(-12deg) translateY(2px); }
 }
 @keyframes hwatuFloat2 {
-  0%, 100% { transform: translate(0, -50%) rotate(0deg) translateY(-4px); }
-  50% { transform: translate(0, -50%) rotate(0deg) translateY(4px); }
+  0%, 100% { transform: translate(0, -50%) rotate(0deg) translateY(-3px); }
+  50% { transform: translate(0, -50%) rotate(0deg) translateY(3px); }
 }
 @keyframes hwatuFloat3 {
-  0%, 100% { transform: translate(30px, -50%) rotate(12deg) translateY(-3px); }
-  50% { transform: translate(30px, -50%) rotate(12deg) translateY(3px); }
+  0%, 100% { transform: translate(24px, -50%) rotate(12deg) translateY(-2px); }
+  50% { transform: translate(24px, -50%) rotate(12deg) translateY(2px); }
 }
 
 .start-sub {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   color: var(--text-muted);
-  margin-bottom: 20px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.start-sub:first-of-type {
+  margin-top: 4px;
 }
 
 .player-count-select {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 28px;
+  gap: 8px;
+  margin-bottom: 22px;
+  flex-shrink: 0;
 }
 
 .count-row {
@@ -285,10 +299,24 @@ body.mobile-body {
   color: var(--bg-card);
 }
 
+.rounds-select {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 20px;
+  flex-shrink: 0;
+}
+
+.rounds-select .rounds-btn {
+  min-width: 64px;
+}
+
 .btn-start {
-  min-height: 48px;
-  padding: 12px 32px;
-  font-size: 1rem;
+  min-height: 44px;
+  padding: 10px 28px;
+  font-size: 0.9375rem;
+  flex-shrink: 0;
 }
 
 .btn-start:disabled {
@@ -596,6 +624,41 @@ body.mobile-body {
   opacity: 0.6;
 }
 
+/* 점수 칸 + 부호(±) 버튼 ----- */
+.score-cell {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 3px;
+}
+
+.score-sign-btn {
+  flex-shrink: 0;
+  width: 24px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.score-sign-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.score-sign-btn.active {
+  color: var(--bg-card);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 /* 판 네비 ----- */
 .round-nav {
   display: flex;
@@ -746,6 +809,96 @@ body.mobile-body {
   color: var(--text);
   min-height: 1.5em;
   animation: fadeIn 0.4s ease-out;
+}
+
+/* ----- 판별 순위(각 판별 그 판 순위 + 누적 순위) ----- */
+.round-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.round-rank-empty {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 8px 0;
+}
+
+.round-rank-item {
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.round-rank-head {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.round-rank-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.round-rank-line + .round-rank-line {
+  border-top: 1px dashed var(--border);
+  margin-top: 4px;
+  padding-top: 7px;
+}
+
+.rrk-tag {
+  flex-shrink: 0;
+  min-width: 34px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  text-align: center;
+  margin-top: 1px;
+}
+
+.rrk-tag.cum {
+  color: var(--bg-card);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.rrk-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  flex: 1;
+}
+
+.rrk-p {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+}
+
+.rrk-rank {
+  font-weight: 600;
+}
+
+.rrk-name {
+  color: var(--text);
+}
+
+.rrk-score {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
 /* ----- 게임 종료 / 다시 하기 ----- */
@@ -935,6 +1088,11 @@ body.mobile-body {
     min-height: 44px;
     padding: 8px 4px;
     font-size: 16px; /* iOS 포커스 시 자동 줌 방지 */
+  }
+
+  .score-sign-btn {
+    width: 22px;
+    font-size: 0.8125rem;
   }
 
   .round-nav {

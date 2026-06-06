@@ -59,6 +59,11 @@
         <button type="button" class="count-btn" data-count="6">6명</button>
       </div>
     </div>
+    <p class="start-sub">한 게임에 몇 판 할까요?</p>
+    <div class="rounds-select" id="roundsSelect">
+      <button type="button" class="count-btn rounds-btn" data-rounds="5">5판</button>
+      <button type="button" class="count-btn rounds-btn" data-rounds="6">6판</button>
+    </div>
     <button type="button" class="btn btn-start" id="btnStart" disabled>게임 시작</button>
   </div>
 
@@ -67,7 +72,7 @@
     <div class="app" id="app">
       <header class="header">
         <h1 class="title">뻥 고스톱</h1>
-        <p class="subtitle">6판 1게임 · 판별 점수 합산</p>
+        <p class="subtitle" id="subtitle">6판 1게임 · 판별 점수 합산</p>
         <button type="button" class="btn-back" id="btnBackToStart">← 처음으로</button>
       </header>
 
@@ -122,6 +127,11 @@
           <p class="game-over-text">한 게임이 끝났습니다</p>
           <button type="button" class="btn btn-again" id="btnAgain">다시 하기</button>
         </div>
+      </section>
+
+      <section class="card round-rank-card">
+        <h2 class="card-title">판별 순위</h2>
+        <div class="round-rank-list" id="roundRankList"></div>
       </section>
     </div>
   </div>
